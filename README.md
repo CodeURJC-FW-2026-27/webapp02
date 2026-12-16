@@ -95,7 +95,7 @@ También hice otros commits arreglando cosas o poniendo cosas muy sútiles, que 
 
 **Ficheros en los que más ha participado:**
 - [index.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/index.html)
-- [personalizado.css](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/css/personalizado.css)
+- [personalized.css](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/css/personalized.css)
 - [README.md](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/README.md)
 - [producto.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/producto.html)
   
@@ -103,7 +103,7 @@ También hice otros commits arreglando cosas o poniendo cosas muy sútiles, que 
 #### Alejandro Rodado López de la Reina
 
 En términos generales me he encargado de la distribución de tareas y labores de organización, como el desarrollo del mural en Trello o el esqueleto del excel del inventario de productos, y de desarrollar mi parte correspondiente en la propia web. Esto se ve en el historial de commits con la aplicación del templeate seleccionado principalmente.
-Después di forma a un .css personalizado para los botones y tarjetas de producto que trabaja sobre el propio fichero css que nos venía con la plantilla de bootstrap para así poder mantener el estilo de nuestra propia marca.
+Después di forma a un .css personalized para los botones y tarjetas de producto que trabaja sobre el propio fichero css que nos venía con la plantilla de bootstrap para así poder mantener el estilo de nuestra propia marca.
 A continuación seguí dándole forma a la página principal con los colores y su formato, con el logo de la marca en la pestaña de navegación, las carpetas de las imágenes y capturas de pantalla para el readme…
 Por último me encargué de la codificación del formulario de nuevo producto y de realizar correcciones en las cabeceras (Navegation) de todos los html, con los enlaces a las páginas principales y a otras disponibles en la barra de navegación de la cabecera tanto en la páginas principal como en las demás.
 
@@ -112,11 +112,11 @@ Por último me encargué de la codificación del formulario de nuevo producto y 
 - [Logo en la pestaña de navegación](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/4165849ef7c46c1d0771a907d5ccfba2f4d2c325)
 - [Diseño de la cabecera](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/1a297b55c33108fe826742c546150fa862c74481)
 - [Formulario de nuevo producto](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/8dfb1561df20e8a1da12a65180ac1d1fca64eceb)
-- [CSS personalizado](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/ace86c53c42abd79f303c96d7d02b77b3dcc6dc8)
+- [CSS personalized](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/ace86c53c42abd79f303c96d7d02b77b3dcc6dc8)
 
 **Ficheros en los que más ha participado:**
 - [newProduct.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/newProduct.html)
-- [personalizado.css](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/css/personalizado.css)
+- [personalized.css](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/css/personalized.css)
 - [index.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/index.html)
 - [README.md](https://github.com/CodeURJC-FW-2026-27/webapp02/blame/main/README.md)
 
@@ -158,7 +158,7 @@ Por último me encargué de la codificación del formulario de nuevo producto y 
 * **`views/producto.html`**: Plantilla Mustache de la vista de detalle de cada zapatilla, incluyendo sus características, botones de edición/eliminación y sección de reseñas.
 * **`views/newProduct.html`**: Plantilla Mustache con el formulario para crear (y editar) zapatillas con subida de imagen.
 * **`views/header.html` y `views/footer.html`**: *Mustache Partials* que unifican la cabecera de navegación y el pie de página en todas las vistas para evitar código duplicado.
-* **`public/css/styles.css` y `public/css/personalizado.css`**: Hojas de estilo base y personalizadas de la interfaz web.
+* **`public/css/styles.css` y `public/css/personalized.css`**: Hojas de estilo base y personalizadas de la interfaz web.
 * **`public/js/scripts.js`**: Código JavaScript ejecutado en el cliente para validaciones y comportamiento dinámico de la interfaz.
 * **`public/images/StepUpLogo.png`**: Logotipo e icono de la tienda STEP-UP.
 * **`uploads/`**: Directorio donde se almacenan las imágenes de las zapatillas cargadas inicialmente o subidas desde los formularios.
