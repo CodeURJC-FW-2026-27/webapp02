@@ -185,7 +185,7 @@ function validateReviewData(body) {
 
     const user = readText(body.user);
     const date = readText(body.date);
-    const rawRating = readText(body.rating ??'');
+    const rawRating = readText(body.rating ?? '');
     const text = readText(body.text);
 
     if (!user || !date || !rawRating || !text) {
