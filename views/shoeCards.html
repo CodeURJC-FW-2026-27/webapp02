@@ -1,0 +1,21 @@
+{{#shoes}}
+<div class="col mb-5">
+    <div class="card h-100 position-relative">
+
+        <img class="card-img-top"
+             src="/uploads/{{imageFilename}}"
+             alt="{{name}}">
+
+        <div class="card-body p-4">
+            <div class="text-center">
+                <h5 class="fw-bolder">{{name}}</h5>
+                <p>{{price}} €</p>
+            </div>
+        </div>
+
+        <a href="/shoe/{{_id}}" class="stretched-link"
+           aria-label="Ver detalles de {{name}}"></a>
+
+    </div>
+</div>
+{{/shoes}}
