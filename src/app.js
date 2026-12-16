@@ -15,6 +15,9 @@ app.set('views', './views');
 
 app.use(express.urlencoded({ extended: true }));
 
+// Allow the program to read JSON objects in request bodies
+app.use(express.json());
+
 app.use('/', router);
 
 app.listen(3000, () => console.log('Web ready in http://localhost:3000/'));
