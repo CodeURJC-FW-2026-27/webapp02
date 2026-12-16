@@ -18,7 +18,8 @@
   {{> header}}
 
   <!-- Main container centered on the page-->
-  <main class="container py-5">
+  
+  <main id="productDetailPage" data-shoe-id="{{shoe._id}}" class="container py-5">
     <div class="row align-items-start">
 
       <!-- Left Column: Image, brand, price, sizes, ID and back button-->
@@ -101,9 +102,10 @@
             <i class="bi bi-pencil-square"></i> Editar
           </a>
 
-          <form action="/shoe/{{shoe._id}}/delete" method="POST">
-            <button type="submit" class="btn btn-danger">Borrar zapatilla</button>
-          </form>
+          <!-- Open delete confirmation modal -->
+          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteShoeModal">
+            Borrar zapatilla
+          </button>
 
         </div>
       </div>
@@ -112,38 +114,46 @@
     <!-- Separator between the product and its reviews-->
     <hr class="my-5">
 
-    <!-- Customer reviews-->
+   <!-- Customer reviews-->
     <section id="reviews" aria-label="Opiniones de los clientes">
 
       <!-- Section title-->
       <h2 class="display-6 fw-bold text-center mb-4">Reseñas de clientes</h2>
 
-      <!-- Dynamic reviews-->
-      {{#shoe.reviews}}
-      <div class="card mb-3 p-3">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div>
-            <strong>{{user}}</strong>
-            <span class="text-muted ms-2">({{date}})</span>
+      <!-- Dynamic reviews container-->
+      <div id="reviewsList">
+        {{#shoe.reviews}}
+        <div class="card mb-3 p-3 review-card"
+             data-review-id="{{_id}}"
+             data-user="{{user}}"
+             data-date="{{date}}"
+             data-rating="{{rating}}"
+             data-text="{{text}}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <strong>{{user}}</strong>
+              <span class="text-muted ms-2">({{date}})</span>
+            </div>
+            <span class="badge bg-dark">Puntuación: {{rating}} / 5</span>
           </div>
-          <span class="badge bg-dark">Puntuación: {{rating}} / 5</span>
+
+          <p class="mb-3">{{text}}</p>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-dark edit-review-btn">Editar</button>
+
+            <button type="button" class="btn btn-sm btn-danger delete-review-btn">
+              <span class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true"></span>
+              Borrar
+            </button>
+          </div>
         </div>
+        {{/shoe.reviews}}
 
-        <p class="mb-3">{{text}}</p>
-
-        <div class="d-flex gap-2">
-          <a href="/shoe/{{shoe._id}}/review/{{_id}}/edit" class="btn btn-sm btn-outline-dark">Editar</a>
-
-          <form action="/shoe/{{shoe._id}}/review/{{_id}}/delete" method="POST" class="d-inline">
-            <button type="submit" class="btn btn-sm btn-danger">Borrar</button>
-          </form>
-        </div>
+        {{^shoe.reviews}}
+        <p id="noReviewsMessage" class="text-muted">Todavía no hay reseñas para esta zapatilla. ¡Sé el primero en opinar!</p>
+        {{/shoe.reviews}}
       </div>
-      {{/shoe.reviews}}
-
-      {{^shoe.reviews}}
-      <p class="text-muted">Todavía no hay reseñas para esta zapatilla. ¡Sé el primero en opinar!</p>
-      {{/shoe.reviews}}
 
     </section>
 
@@ -152,7 +162,7 @@
       <div class="card-body">
         <h2 class="h4 mb-4">Escribir una reseña</h2>
 
-        <form action="/shoe/{{shoe._id}}/review/new" method="POST">
+        <form id="newReviewForm" novalidate>
 
           <div class="mb-3">
             <label for="user" class="form-label">
@@ -162,6 +172,7 @@
                    id="user" name="user"
                    placeholder="Introduce tu nombre"
                    required minlength="2" maxlength="50">
+            <div class="invalid-feedback"></div>
           </div>
 
           <div class="mb-3">
@@ -170,6 +181,7 @@
             </label>
             <input type="date" class="form-control"
                    id="date" name="date" required>
+            <div class="invalid-feedback"></div>
           </div>
 
           <div class="mb-3">
@@ -179,6 +191,7 @@
             <input type="number" class="form-control"
                    id="rating" name="rating"
                    min="1" max="5" required>
+            <div class="invalid-feedback"></div>
           </div>
 
           <div class="mb-3">
@@ -190,9 +203,11 @@
                       rows="4"
                       placeholder="Escribe tu opinión sobre las zapatillas"
                       required minlength="5" maxlength="300"></textarea>
+            <div class="invalid-feedback"></div>
           </div>
 
-          <button type="submit" class="btn btn-success">
+          <button type="submit" id="addReviewBtn" class="btn btn-success">
+            <span class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true"></span>
             Publicar reseña
           </button>
 
@@ -202,8 +217,32 @@
 
   </main>
 
+  <!-- Delete shoe confirmation modal -->
+  <div class="modal fade" id="deleteShoeModal" tabindex="-1" aria-labelledby="deleteShoeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteShoeModalLabel">Confirmar borrado</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          ¿Estás seguro de que quieres eliminar <strong>{{shoe.name}}</strong>? Esta acción no se puede deshacer.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" id="confirmDeleteShoeBtn" class="btn btn-danger">
+            <span class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true"></span>
+            Borrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer-->
   {{> footer}}
 
+  <!-- Product detail AJAX and validation logic -->
+  <script src="/js/productDetail.js"></script>
 </body>
 </html>
