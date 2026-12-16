@@ -75,10 +75,11 @@ export async function addReview(shoeId, review) {
         _id: new ObjectId(),
         ...review
     };
-    return await shoes.updateOne(
+    await shoes.updateOne(
         { _id: new ObjectId(shoeId) },
         { $push: { reviews: newReview } }
     );
+    return newReview; // Return the newly created review with its _id
 }
 
 export async function deleteReview(shoeId, reviewId) {
