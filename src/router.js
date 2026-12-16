@@ -5,7 +5,6 @@ import * as shoes from './shoes.js';
 const router = express.Router();
 const upload = multer({ dest: shoes.UPLOADS_FOLDER });
 
-// Validate shoe fields on the server side
 
 // Validate shoe fields on the server side
 async function validateShoeData(body, file, isEdit = false, existingShoe = null) {
@@ -186,7 +185,7 @@ function validateReviewData(body) {
 
     const user = readText(body.user);
     const date = readText(body.date);
-    const rawRating = readText(body.rating);
+    const rawRating = readText(body.rating ??'');
     const text = readText(body.text);
 
     if (!user || !date || !rawRating || !text) {
@@ -354,20 +353,26 @@ router.get('/shoe/:id', async (req, res) => {
     res.render('producto', { shoe });
 });
 
-// Delete shoe
+// Delete shoe via AJAX
 router.post('/shoe/:id/delete', async (req, res) => {
-    const deleted = await shoes.deleteShoe(req.params.id);
-    if (!deleted) {
-        return res.status(404).render('error', {
-            message: 'No se pudo eliminar la zapatilla porque no existe.',
-            backUrl: '/'
+    try {
+        const deleted = await shoes.deleteShoe(req.params.id);
+        if (!deleted) {
+            return res.status(404).json({
+                valid: false,
+                error: 'No se pudo eliminar la zapatilla porque no existe.'
+            });
+        }
+        return res.json({
+            valid: true,
+            redirectUrl: '/'
+        });
+    } catch {
+        return res.status(400).json({
+            valid: false,
+            error: 'No se pudo eliminar la zapatilla solicitada.'
         });
     }
-    res.render('message', {
-        text: 'La zapatilla ha sido eliminada correctamente.',
-        link: '/',
-        linkText: 'Volver a la página principal'
-    });
 });
 
 // Edit shoe form (reusing shoeForm.html)
@@ -398,78 +403,92 @@ router.post('/shoe/:id/edit', upload.single('image'), async (req, res) => {
     await handleShoeSave(req, res, true);
 });
 
-// Create review (secondary entity)
+// Create review via AJAX (secondary entity)
 router.post('/shoe/:id/review/new', async (req, res) => {
-    const shoeId = req.params.id;
-    const shoe = await shoes.getShoe(shoeId);
-    if (!shoe) {
-        return res.status(404).render('error', {
-            message: 'La zapatilla asociada no existe.',
-            backUrl: '/'
+    try {
+        const shoeId = req.params.id;
+        const shoe = await shoes.getShoe(shoeId);
+        if (!shoe) {
+            return res.status(404).json({
+                valid: false,
+                error: 'La zapatilla asociada no existe.'
+            });
+        }
+
+        const validation = validateReviewData(req.body);
+        if (validation.error) {
+            return res.status(400).json({
+                valid: false,
+                error: validation.error
+            });
+        }
+
+        const createdReview = await shoes.addReview(shoeId, validation.data);
+        return res.status(201).json({
+            valid: true,
+            review: createdReview
+        });
+    } catch {
+        return res.status(400).json({
+            valid: false,
+            error: 'Error al guardar la reseña.'
         });
     }
-
-    const validation = validateReviewData(req.body);
-    if (validation.error) {
-        return res.status(400).render('error', {
-            message: validation.error,
-            backUrl: `/shoe/${shoeId}`
-        });
-    }
-
-    await shoes.addReview(shoeId, validation.data);
-    res.render('message', {
-        text: 'Tu reseña se ha añadido correctamente.',
-        link: `/shoe/${shoeId}`,
-        linkText: 'Volver a la zapatilla'
-    });
 });
 
-// Delete review
+// Delete review via AJAX
 router.post('/shoe/:id/review/:reviewId/delete', async (req, res) => {
-    const { id: shoeId, reviewId } = req.params;
-    await shoes.deleteReview(shoeId, reviewId);
-    res.render('message', {
-        text: 'La reseña se ha eliminado correctamente.',
-        link: `/shoe/${shoeId}`,
-        linkText: 'Volver a la zapatilla'
-    });
-});
-
-// Edit review form
-router.get('/shoe/:id/review/:reviewId/edit', async (req, res) => {
-    const { id: shoeId, reviewId } = req.params;
-    const review = await shoes.getReview(shoeId, reviewId);
-    if (!review) {
-        return res.status(404).render('error', {
-            message: 'No se ha encontrado la reseña solicitada.',
-            backUrl: `/shoe/${shoeId}`
+    try {
+        const { id: shoeId, reviewId } = req.params;
+        const result = await shoes.deleteReview(shoeId, reviewId);
+        if (!result || result.modifiedCount === 0) {
+            return res.status(404).json({
+                valid: false,
+                error: 'No se ha encontrado la reseña que intentas borrar.'
+            });
+        }
+        return res.json({ valid: true });
+    } catch {
+        return res.status(400).json({
+            valid: false,
+            error: 'No se pudo eliminar la reseña.'
         });
     }
-
-    res.render('editReview', {
-        shoeId,
-        review
-    });
 });
 
-// Process review edit
+// Process inline review edit via AJAX
 router.post('/shoe/:id/review/:reviewId/edit', async (req, res) => {
-    const { id: shoeId, reviewId } = req.params;
-    const validation = validateReviewData(req.body);
-    if (validation.error) {
-        return res.status(400).render('error', {
-            message: validation.error,
-            backUrl: `/shoe/${shoeId}/review/${reviewId}/edit`
+    try {
+        const { id: shoeId, reviewId } = req.params;
+        const validation = validateReviewData(req.body);
+        if (validation.error) {
+            return res.status(400).json({
+                valid: false,
+                error: validation.error
+            });
+        }
+
+        const result = await shoes.updateReview(shoeId, reviewId, validation.data);
+        if (!result || result.matchedCount === 0) {
+            return res.status(404).json({
+                valid: false,
+                error: 'No se ha encontrado la reseña solicitada.'
+            });
+        }
+
+        return res.json({
+            valid: true,
+            review: {
+                _id: reviewId,
+                ...validation.data
+            }
+        });
+    } catch {
+        return res.status(400).json({
+            valid: false,
+            error: 'Error al actualizar la reseña.'
         });
     }
-
-    await shoes.updateReview(shoeId, reviewId, validation.data);
-    res.render('message', {
-        text: 'La reseña se ha actualizado correctamente.',
-        link: `/shoe/${shoeId}`,
-        linkText: 'Volver a la zapatilla'
-    });
 });
 
 export default router;
