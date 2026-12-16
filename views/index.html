@@ -25,38 +25,21 @@
             </div>
         </div>
     </header>
-    <!-- Section-->
+
     <!-- Section-->
     <section class="py-5">
         <div class="container px-4 px-lg-5 mt-5">
+            
+            <div id="shoes-grid"
+                 class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center"
+                 data-current-page="{{currentPage}}"
+                 data-total-pages="{{totalPages}}"
+                 data-query="{{query}}"
+                 data-sport="{{sport}}">
 
+                {{> shoeCards}}   
 
-            <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center">
-
-                
-        {{#shoes}}
-    <div class="col mb-5">
-        <div class="card h-100 position-relative">
-
-        <img class="card-img-top"
-             src="/uploads/{{imageFilename}}"
-             alt="{{name}}">
-
-        <div class="card-body p-4">
-            <div class="text-center">
-                <h5 class="fw-bolder">{{name}}</h5>
-                <p>{{price}} €</p>
-            </div>
-        </div>
-
-        <a href="/shoe/{{_id}}" class="stretched-link"
-           aria-label="Ver detalles de {{name}}"></a>
-
-         </div>
-    </div>
-        {{/shoes}}
-
-
+         
                 {{^shoes}}
                 <div class="col-12 text-center my-5">
                     <p class="lead text-muted">No se han encontrado zapatillas.</p>
@@ -65,44 +48,22 @@
 
             </div>
 
-            <!-- Pagination -->
-            <nav aria-label="Paginación de zapatillas" class="mt-4">
-                <ul class="pagination justify-content-center">
-                    {{#hasPrev}}
-                    <li class="page-item">
-                        <a class="page-link" href="/?page={{prevPage}}{{filterQuery}}">Anterior</a>
-                    </li>
-                    {{/hasPrev}}
-                    {{^hasPrev}}
-                    <li class="page-item disabled">
-                        <span class="page-link">Anterior</span>
-                    </li>
-                    {{/hasPrev}}
+           <!-- AJAX Loading Spinner -->
+            <div id="loading-spinner" class="text-center my-4 d-none" role="status" aria-live="polite">
+                <div class="spinner-border text-success" role="status">
+                    <span class="visually-hidden">Cargando más zapatillas...</span>
+                </div>
+                <p class="mt-2 fw-semibold text-dark">Cargando más zapatillas...</p>
+            </div>
 
-                    
-            {{#pages}}
-            <li class="page-item {{#active}}active{{/active}}">
-                <a class="page-link" href="/?page={{number}}{{filterQuery}}">
-                 {{number}}
-                </a>
-            </li>
-            {{/pages}}
+            <!-- End of catalog feedback -->
+            <div id="end-of-catalog" class="text-center my-4 d-none">
+                <p class="text-muted fw-semibold">Has llegado al final del catálogo.</p>
+            </div>
 
-
-                    {{#hasNext}}
-                    <li class="page-item">
-                        <a class="page-link" href="/?page={{nextPage}}{{filterQuery}}">Siguiente</a>
-                    </li>
-                    {{/hasNext}}
-                    {{^hasNext}}
-                    <li class="page-item disabled">
-                        <span class="page-link">Siguiente</span>
-                    </li>
-                    {{/hasNext}}
-                </ul>
-            </nav>
         </div>
     </section>
+    
     <!-- Footer-->
     {{> footer}}
 </body>

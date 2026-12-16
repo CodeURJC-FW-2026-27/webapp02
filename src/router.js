@@ -293,42 +293,38 @@ async function handleShoeSave(req, res, isEdit) {
     }
 }
 
-// Main route: dynamic listing, search, sport filter, and pagination
-router.get('/', async (req, res) => {
-    const query = req.query.query || '';
-    const sport = req.query.sport || '';
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+// Shared helper to fetch a paginated and filtered list of shoes
+async function fetchCatalogPage(reqQuery) {
+    const query = typeof reqQuery.query === 'string' ? reqQuery.query.trim() : '';
+    const sport = typeof reqQuery.sport === 'string' ? reqQuery.sport.trim() : '';
+    const page = Math.max(1, parseInt(reqQuery.page, 10) || 1);
     const limit = 6;
 
     const { items, total } = await shoes.getShoes(query, sport, page, limit);
     const totalPages = Math.max(1, Math.ceil(total / limit));
 
-    let filterQuery = '';
-    if (query) filterQuery += `&query=${encodeURIComponent(query)}`;
-    if (sport) filterQuery += `&sport=${encodeURIComponent(sport)}`;
+    return { items, query, sport, page, totalPages };
+}
 
-    const pages = [];
-    for (let i = 1; i <= totalPages; i++) {
-        pages.push({
-            number: i,
-            active: i === page
-        });
-    }
+// Main route: initial catalog page (first 6 items)
+router.get('/', async (req, res) => {
+    const { items, query, sport, page, totalPages } = await fetchCatalogPage(req.query);
 
     res.render('index', {
         shoes: items,
         query,
         sport,
         currentPage: page,
-        totalPages,
-        pages,
-        hasPrev: page > 1,
-        prevPage: page - 1,
-        hasNext: page < totalPages,
-        nextPage: page + 1,
-        filterQuery
+        totalPages
     });
 });
+
+// AJAX route: returns HTML fragment with the next batch of shoe cards
+router.get('/shoes', async (req, res) => {
+    const { items } = await fetchCatalogPage(req.query);
+    res.render('shoeCards', { shoes: items });
+});
+
 
 // Create shoe form
 router.get('/shoe/new', (req, res) => {
