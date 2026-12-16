@@ -59,9 +59,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+   
     
+
     // Auxiliary functions
  
+
+ 
+    
     const reviewsList = document.getElementById('reviewsList');
 
     // Escapa caracteres especiales HTML para evitar inyección de código y romper data-*
@@ -198,9 +203,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+
+
     
     // Create review with Bootstrap validation and AJAX 
    
+
+
+    
     const newReviewForm = document.getElementById('newReviewForm');
     const addReviewBtn = document.getElementById('addReviewBtn');
 
@@ -266,8 +276,199 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================================
-    // BLOCK C: Inline review editing and deletion via AJAX (final step)
-    // =========================================================================
+
+
+    
+    // Inline review editing and deletion via AJAX (final step)
+   
+
+
+
+    // Genera el formulario inline pre-rellenado dentro de la tarjeta de reseña
+    function buildInlineEditFormHTML(review) {
+        const user = escapeHTML(review.user);
+        const date = escapeHTML(review.date);
+        const rating = escapeHTML(review.rating);
+        const text = escapeHTML(review.text);
+
+        return `
+            <form class="edit-review-form" novalidate>
+                <div class="row g-2 mb-2">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label form-label-sm mb-1">Nombre de usuario</label>
+                        <input type="text" class="form-control form-control-sm" name="user"
+                               value="${user}" required minlength="2" maxlength="50">
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <label class="form-label form-label-sm mb-1">Fecha</label>
+                        <input type="date" class="form-control form-control-sm" name="date"
+                               value="${date}" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <label class="form-label form-label-sm mb-1">Valoración (1-5)</label>
+                        <input type="number" class="form-control form-control-sm" name="rating"
+                               value="${rating}" min="1" max="5" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label form-label-sm mb-1">Comentario</label>
+                    <textarea class="form-control form-control-sm" name="text" rows="3"
+                              required minlength="5" maxlength="300">${text}</textarea>
+                    <div class="invalid-feedback"></div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-success save-review-btn">
+                        <span class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true"></span>
+                        Guardar
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary cancel-edit-btn">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        `;
+    }
+
+    if (reviewsList) {
+        // Delegación de clics para Editar, Cancelar y Borrar reseñas
+        reviewsList.addEventListener('click', async (event) => {
+            const editBtn = event.target.closest('.edit-review-btn');
+            const cancelBtn = event.target.closest('.cancel-edit-btn');
+            const deleteBtn = event.target.closest('.delete-review-btn');
+
+            // 1. Activar modo edición inline
+            if (editBtn) {
+                const card = editBtn.closest('.review-card');
+                if (!card) return;
+
+                card.innerHTML = buildInlineEditFormHTML({
+                    user: card.dataset.user,
+                    date: card.dataset.date,
+                    rating: card.dataset.rating,
+                    text: card.dataset.text
+                });
+
+                // Validación en tiempo real en los campos del formulario inline
+                card.querySelectorAll('input[name], textarea[name]').forEach((field) => {
+                    field.addEventListener('input', () => validateReviewField(field));
+                    field.addEventListener('change', () => validateReviewField(field));
+                });
+                return;
+            }
+
+            // 2. Cancelar edición inline y restaurar la tarjeta original
+            if (cancelBtn) {
+                const card = cancelBtn.closest('.review-card');
+                if (!card) return;
+
+                card.outerHTML = buildReviewCardHTML({
+                    _id: card.dataset.reviewId,
+                    user: card.dataset.user,
+                    date: card.dataset.date,
+                    rating: card.dataset.rating,
+                    text: card.dataset.text
+                });
+                return;
+            }
+
+            // 3. Borrar reseña por AJAX
+            if (deleteBtn) {
+                const card = deleteBtn.closest('.review-card');
+                if (!card) return;
+
+                const reviewId = card.dataset.reviewId;
+                toggleButtonLoading(deleteBtn, true);
+
+                try {
+                    const response = await fetch(`/shoe/${shoeId}/review/${reviewId}/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.valid) {
+                        showErrorModal(data.error || 'No se pudo eliminar la reseña.');
+                        toggleButtonLoading(deleteBtn, false);
+                        return;
+                    }
+
+                    card.remove();
+
+                    // Si no quedan reseñas, volver a mostrar el mensaje vacío
+                    if (reviewsList.querySelectorAll('.review-card').length === 0) {
+                        reviewsList.innerHTML = '<p id="noReviewsMessage" class="text-muted">Todavía no hay reseñas para esta zapatilla. ¡Sé el primero en opinar!</p>';
+                    }
+                } catch {
+                    showErrorModal('Error de conexión con el servidor al eliminar la reseña.');
+                    toggleButtonLoading(deleteBtn, false);
+                }
+            }
+        });
+
+        // Delegación de envío (submit) para guardar la edición inline
+        reviewsList.addEventListener('submit', async (event) => {
+            if (!event.target.matches('.edit-review-form')) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const editForm = event.target;
+            const card = editForm.closest('.review-card');
+            if (!card) return;
+
+            if (!validateReviewForm(editForm)) {
+                return;
+            }
+
+            const reviewId = card.dataset.reviewId;
+            const saveBtn = editForm.querySelector('.save-review-btn');
+
+            const payload = {
+                user: editForm.elements.user.value.trim(),
+                date: editForm.elements.date.value.trim(),
+                rating: editForm.elements.rating.value.trim(),
+                text: editForm.elements.text.value.trim()
+            };
+
+            toggleButtonLoading(saveBtn, true);
+
+            try {
+                const response = await fetch(`/shoe/${shoeId}/review/${reviewId}/edit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.valid) {
+                    // Mantiene abierto el formulario inline para no perder los cambios
+                    showErrorModal(data.error || 'No se pudo actualizar la reseña.');
+                    toggleButtonLoading(saveBtn, false);
+                    return;
+                }
+
+                // Sustituye el formulario por la tarjeta actualizada y refresca los data-*
+                card.outerHTML = buildReviewCardHTML(data.review);
+            } catch {
+                showErrorModal('Error de conexión con el servidor al actualizar la reseña.');
+                toggleButtonLoading(saveBtn, false);
+            }
+        });
+    }
 
 });
