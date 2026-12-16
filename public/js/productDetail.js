@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const payload = {
                 user: newReviewForm.elements.user.value.trim(),
                 date: newReviewForm.elements.date.value.trim(),
-                rating: Number(newReviewForm.elements.rating.value.trim()),
+                rating:newReviewForm.elements.rating.value.trim(),
                 text: newReviewForm.elements.text.value.trim()
             };
 
