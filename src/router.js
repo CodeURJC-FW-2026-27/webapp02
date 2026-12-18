@@ -248,46 +248,50 @@ function validateReviewData(body) {
     };
 }
 
-// Shared handler for creating and editing a shoe
+// Shared AJAX handler for creating and editing a shoe
 async function handleShoeSave(req, res, isEdit) {
-    const shoeId = req.params.id;
-    const backUrl = isEdit ? `/shoe/${shoeId}/edit` : '/shoe/new';
+    try {
+        const shoeId = req.params.id;
+        let existingShoe = null;
 
-    let existingShoe = null;
-    if (isEdit) {
-        existingShoe = await shoes.getShoe(shoeId);
-        if (!existingShoe) {
-            return res.status(404).render('error', {
-                message: 'La zapatilla que intentas editar no existe.',
-                backUrl: '/'
+        if (isEdit) {
+            existingShoe = await shoes.getShoe(shoeId);
+            if (!existingShoe) {
+                return res.status(404).json({
+                    valid: false,
+                    error: 'La zapatilla que intentas editar no existe.'
+                });
+            }
+        }
+
+        const validation = await validateShoeData(req.body, req.file, isEdit, existingShoe);
+        if (validation.error) {
+            return res.status(400).json({
+                valid: false,
+                error: validation.error
             });
         }
-    }
 
-    const validation = await validateShoeData(req.body, req.file, isEdit, existingShoe);
-    if (validation.error) {
-        return res.status(400).render('error', {
-            message: validation.error,
-            backUrl
-        });
-    }
+        if (isEdit) {
+            await shoes.updateShoe(shoeId, validation.data);
+            return res.json({
+                valid: true,
+                redirectUrl: `/shoe/${shoeId}`
+            });
+        }
 
-    if (isEdit) {
-        await shoes.updateShoe(shoeId, validation.data);
-        return res.render('message', {
-            text: 'La zapatilla se ha actualizado correctamente.',
-            link: `/shoe/${shoeId}`,
-            linkText: 'Volver al detalle del producto'
-        });
-    } else {
         const result = await shoes.addShoe({
             ...validation.data,
             reviews: []
         });
-        return res.render('message', {
-            text: 'La zapatilla se ha creado correctamente.',
-            link: `/shoe/${result.insertedId}`,
-            linkText: 'Ver detalle de la zapatilla'
+        return res.status(201).json({
+            valid: true,
+            redirectUrl: `/shoe/${result.insertedId}`
+        });
+    } catch {
+        return res.status(500).json({
+            valid: false,
+            error: 'Ha ocurrido un error inesperado al guardar la zapatilla.'
         });
     }
 }
@@ -324,6 +328,58 @@ router.get('/shoes', async (req, res) => {
     res.render('shoeCards', { shoes: items });
 });
 
+// AJAX route: check whether a shoe name is already taken
+router.get('/shoes/check-name', async (req, res) => {
+    try {
+        const name = typeof req.query.name === 'string' ? req.query.name.trim() : '';
+        const excludeId = typeof req.query.excludeId === 'string' ? req.query.excludeId.trim() : null;
+
+        if (!name) {
+            return res.json({
+                available: false,
+                message: 'El nombre de la zapatilla es obligatorio.'
+            });
+        }
+
+        const taken = await shoes.isShoeNameTaken(name, excludeId || null);
+        return res.json({
+            available: !taken,
+            message: taken ? 'Ya existe otra zapatilla registrada con ese nombre.' : ''
+        });
+    } catch {
+        return res.status(500).json({
+            available: false,
+            message: 'No se pudo comprobar la disponibilidad del nombre.'
+        });
+    }
+});
+
+// AJAX route: check whether a numeric shoeId is already taken
+router.get('/shoes/check-id', async (req, res) => {
+    try {
+        const rawId = typeof req.query.shoeId === 'string' ? req.query.shoeId.trim() : '';
+        const excludeId = typeof req.query.excludeId === 'string' ? req.query.excludeId.trim() : null;
+        const shoeId = Number(rawId);
+
+        if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(shoeId) || shoeId < 1) {
+            return res.json({
+                available: false,
+                message: 'El identificador debe ser un número entero mayor que 0.'
+            });
+        }
+
+        const taken = await shoes.isShoeIdTaken(shoeId, excludeId || null);
+        return res.json({
+            available: !taken,
+            message: taken ? 'Ya existe otra zapatilla registrada con ese ID.' : ''
+        });
+    } catch {
+        return res.status(500).json({
+            available: false,
+            message: 'No se pudo comprobar la disponibilidad del ID.'
+        });
+    }
+});
 
 // Create shoe form
 router.get('/shoe/new', (req, res) => {
