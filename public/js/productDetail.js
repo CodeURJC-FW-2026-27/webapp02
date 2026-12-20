@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const reviewsList = document.getElementById('reviewsList');
 
-    // Escapa caracteres especiales HTML para evitar inyección de código y romper data-*
+    // Escapes HTML special characters to prevent XSS attacks when inserting user-generated content into the DOM
     function escapeHTML(value) {
         return String(value ?? '')
             .replace(/&/g, '&amp;')
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, '&#39;');
     }
 
-    // Genera el HTML de una tarjeta de reseña idéntico al de views/producto.html
+    // Generates the HTML for a review card, escaping user-generated content to prevent XSS
     function buildReviewCardHTML(review) {
         const id = escapeHTML(review._id);
         const user = escapeHTML(review.user);
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    // Valida un campo individual y aplica las clases .is-valid / .is-invalid de Bootstrap
+    // Validates a single field in the review form and updates its visual state accordingly
     function validateReviewField(field) {
         const name = field.name;
         const value = field.value.trim();
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     }
 
-    // Valida todos los campos de un formulario de reseña
+    // Validates the entire review form by checking each field and returns true if all fields are valid
     function validateReviewForm(form) {
         const fields = form.querySelectorAll('input[name], textarea[name]');
         let isFormValid = true;
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return isFormValid;
     }
 
-    // Limpia los estados visuales de Bootstrap tras resetear el formulario
+    // Cleans up the validation state of all fields in the form, removing any visual indicators of validity or error messages
     function resetFormValidation(form) {
         const fields = form.querySelectorAll('input[name], textarea[name]');
         fields.forEach((field) => {
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addReviewBtn = document.getElementById('addReviewBtn');
 
     if (newReviewForm) {
-        // Validación en tiempo real al escribir o cambiar cada campo
+        // Validation in real-time for each field in the new review form
         newReviewForm.querySelectorAll('input[name], textarea[name]').forEach((field) => {
             field.addEventListener('input', () => validateReviewField(field));
             field.addEventListener('change', () => validateReviewField(field));
@@ -255,13 +255,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                // Elimina el texto de "Todavía no hay reseñas..." si existía
+                // Delete the "Todavía no hay reseñas..." message if it exists, since we now have at least one review
                 const noReviewsMsg = document.getElementById('noReviewsMessage');
                 if (noReviewsMsg) {
                     noReviewsMsg.remove();
                 }
 
-                // Inserta la nueva reseña al final de la lista sin recargar la página
+                //Insert the new review card at the end of the reviews list, escaping user-generated content to prevent XSS
                 if (reviewsList && data.review) {
                     reviewsList.insertAdjacentHTML('beforeend', buildReviewCardHTML(data.review));
                 }
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    // Genera el formulario inline pre-rellenado dentro de la tarjeta de reseña
+    // Generates the HTML for the inline edit form of a review, pre-filling it with the current review data and escaping user-generated content to prevent XSS
     function buildInlineEditFormHTML(review) {
         const user = escapeHTML(review.user);
         const date = escapeHTML(review.date);
@@ -337,13 +337,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (reviewsList) {
-        // Delegación de clics para Editar, Cancelar y Borrar reseñas
+        // Delegation of click events for edit, cancel, and delete buttons within the reviews list
         reviewsList.addEventListener('click', async (event) => {
             const editBtn = event.target.closest('.edit-review-btn');
             const cancelBtn = event.target.closest('.cancel-edit-btn');
             const deleteBtn = event.target.closest('.delete-review-btn');
 
-            // 1. Activar modo edición inline
+            // 1. Inline editing of a review
             if (editBtn) {
                 const card = editBtn.closest('.review-card');
                 if (!card) return;
@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     text: card.dataset.text
                 });
 
-                // Validación en tiempo real en los campos del formulario inline
+                // Validation in real-time for each field in the inline edit form
                 card.querySelectorAll('input[name], textarea[name]').forEach((field) => {
                     field.addEventListener('input', () => validateReviewField(field));
                     field.addEventListener('change', () => validateReviewField(field));
@@ -363,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // 2. Cancelar edición inline y restaurar la tarjeta original
+            // 2. Cancel inline editing and revert to the original review card
             if (cancelBtn) {
                 const card = cancelBtn.closest('.review-card');
                 if (!card) return;
@@ -378,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // 3. Borrar reseña por AJAX
+            // 3. Delete a review via AJAX with confirmation modal
             if (deleteBtn) {
                 const card = deleteBtn.closest('.review-card');
                 if (!card) return;
@@ -404,7 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     card.remove();
 
-                    // Si no quedan reseñas, volver a mostrar el mensaje vacío
+                    // If there are no more review cards left, display a message indicating that there are no reviews yet
                     if (reviewsList.querySelectorAll('.review-card').length === 0) {
                         reviewsList.innerHTML = '<p id="noReviewsMessage" class="text-muted">Todavía no hay reseñas para esta zapatilla. ¡Sé el primero en opinar!</p>';
                     }
@@ -415,7 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Delegación de envío (submit) para guardar la edición inline
+        // Delegation of submit events for inline edit forms within the reviews list
         reviewsList.addEventListener('submit', async (event) => {
             if (!event.target.matches('.edit-review-form')) {
                 return;
@@ -456,13 +456,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 if (!response.ok || !data.valid) {
-                    // Mantiene abierto el formulario inline para no perder los cambios
+                    // Keep the form with the user's input so they can correct it
                     showErrorModal(data.error || 'No se pudo actualizar la reseña.');
                     toggleButtonLoading(saveBtn, false);
                     return;
                 }
 
-                // Sustituye el formulario por la tarjeta actualizada y refresca los data-*
+                // Replace the inline edit form with the updated review card, escaping user-generated content to prevent XSS
                 card.outerHTML = buildReviewCardHTML(data.review);
             } catch {
                 showErrorModal('Error de conexión con el servidor al actualizar la reseña.');
