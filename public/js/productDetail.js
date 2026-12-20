@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 if (!response.ok || !data.valid) {
-                    // Mantiene los datos escritos para que el usuario pueda corregirlos
+                    //Keep the form with the user's input so they can correct it
                     showErrorModal(data.error || 'No se pudo guardar la reseña.');
                     return;
                 }
@@ -378,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // 3. Delete a review via AJAX with confirmation modal
+            // 3. Delete a review via AJAX 
             if (deleteBtn) {
                 const card = deleteBtn.closest('.review-card');
                 if (!card) return;
