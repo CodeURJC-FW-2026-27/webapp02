@@ -239,5 +239,45 @@
     "description": "Transiciones suaves y amortiguación equilibrada DNA LOFT v3 para correr cómodo en asfalto.",
     "imageFilename": "Ghost17.jpg",
     "reviews": []
-  }
-] 
+    },
+    {
+        "shoeId": 16,
+        "name": "Air Force 1",
+        "brand": "Nike",
+        "price": 119.99,
+        "sizes": [38, 39, 40, 41, 42, 43, 44, 45],
+        "colour": "Blanco",
+        "sport": "Casual",
+        "stock": 100,
+        "description": "Zapatilla clásica con amortiguación Air y diseño cómodo para el uso diario.",
+        "imageFilename": "AirForce1.jpg",
+        "reviews": []
+    },
+    {
+        "shoeId": 17,
+        "name": "Samba OG",
+        "brand": "Adidas",
+        "price": 120,
+        "sizes": [38, 39, 40, 41, 42, 43, 44],
+        "colour": "Blanco y negro",
+        "sport": "Casual",
+        "stock": 80,
+        "description": "Diseño clásico de inspiración deportiva con suela de goma.",
+        "imageFilename": "SambaOG.jpg",
+        "reviews": []
+    },
+    {
+        "shoeId": 18,
+        "name": "New Balance 530",
+        "brand": "New Balance",
+        "price": 110,
+        "sizes": [38, 39, 40, 41, 42, 43, 44, 45],
+        "colour": "Blanco y gris",
+        "sport": "Casual",
+        "stock": 95,
+        "description": "Zapatilla de estilo retro con amortiguación cómoda para el día a día.",
+        "imageFilename": "NewBalance530.jpg",
+        "reviews": []
+    }
+]
+
