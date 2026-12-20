@@ -317,7 +317,79 @@ function initShoeForm() {
     sportInput.addEventListener('change', validateSport);
     stockInput.addEventListener('input', validateStock);
     descriptionInput.addEventListener('input', validateDescription);
-    imageInput.addEventListener('change', validateImage);
+    
+// Image preview and removal
+const imagePreview = document.getElementById('image-preview');
+const previewContainer = document.getElementById('image-preview-container');
+const removeImageButton = document.getElementById('remove-image-btn');
+const removeImageInput = document.getElementById('remove-image');
+const dropZone = document.getElementById('image-drop-zone');
+
+const originalImage = imagePreview.getAttribute('src');
+let previewUrl = null;
+
+function clearPreviewUrl() {
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+}
+
+function updateImagePreview() {
+    clearPreviewUrl();
+
+    const file = imageInput.files[0];
+    const isValid = validateImage();
+
+    if (file && isValid) {
+        previewUrl = URL.createObjectURL(file);
+        imagePreview.src = previewUrl;
+        previewContainer.classList.remove('d-none');
+        removeImageInput.value = 'false';
+
+    } else if (originalImage && removeImageInput.value === 'false') {
+        imagePreview.src = originalImage;
+        previewContainer.classList.remove('d-none');
+
+    } else {
+        imagePreview.removeAttribute('src');
+        previewContainer.classList.add('d-none');
+    }
+}
+
+imageInput.addEventListener('change', updateImagePreview);
+
+removeImageButton.addEventListener('click', () => {
+    imageInput.value = '';
+    removeImageInput.value = 'true';
+    updateImagePreview();
+});
+
+// Drag and drop
+dropZone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropZone.classList.add('drag-over');
+});
+
+dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('drag-over');
+});
+
+dropZone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropZone.classList.remove('drag-over');
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        imageInput.files = transfer.files;
+
+        updateImagePreview();
+    }
+});
+
 
     if (sizeButtonsContainer) {
         sizeButtonsContainer.addEventListener('click', (event) => {

@@ -26,7 +26,20 @@
       <div class="col-12 col-md-6 text-center text-md-start mb-4 mb-md-0">
 
         <!-- Product image-->
-        <img src="/uploads/{{shoe.imageFilename}}" class="img-fluid rounded mb-4" alt="{{shoe.name}}">
+        
+{{#shoe.imageFilename}}
+<img src="/uploads/{{shoe.imageFilename}}"
+     class="img-fluid rounded mb-4"
+     alt="{{shoe.name}}">
+{{/shoe.imageFilename}}
+
+{{^shoe.imageFilename}}
+<div class="bg-light rounded mb-4 p-5 text-center text-muted">
+    <i class="bi bi-image display-4"></i>
+    <p class="mt-2 mb-0">Sin imagen disponible</p>
+</div>
+{{/shoe.imageFilename}}
+
 
         <!-- Name-->
         <h1 class="display-5 fw-bold mb-3">{{shoe.name}}</h1>

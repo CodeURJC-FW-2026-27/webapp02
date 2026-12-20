@@ -2,9 +2,20 @@
 <div class="col mb-5">
     <div class="card h-100 position-relative">
 
-        <img class="card-img-top"
-             src="/uploads/{{imageFilename}}"
-             alt="{{name}}">
+        
+            {{#imageFilename}}
+            <img class="card-img-top"
+                 src="/uploads/{{imageFilename}}"
+                alt="{{name}}">
+            {{/imageFilename}}
+
+            {{^imageFilename}}
+            <div class="card-img-top bg-light text-center text-muted p-5">
+             <i class="bi bi-image display-4"></i>
+              <p class="mt-2 mb-0">Sin imagen disponible</p>
+            </div>
+            {{/imageFilename}}
+
 
         <div class="card-body p-4">
             <div class="text-center">

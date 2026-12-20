@@ -1,6 +1,8 @@
 import express from 'express';
 import multer from 'multer';
 import * as shoes from './shoes.js';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 const router = express.Router();
 const upload = multer({ dest: shoes.UPLOADS_FOLDER });
@@ -160,7 +162,14 @@ async function validateShoeData(body, file, isEdit = false, existingShoe = null)
         };
     }
 
-    const imageFilename = file ? file.filename : existingShoe.imageFilename;
+// Determine which image should be stored
+let imageFilename = existingShoe?.imageFilename || null;
+
+if (file) {
+    imageFilename = file.filename;
+} else if (isEdit && body.removeImage === 'true') {
+    imageFilename = null;
+}
 
     return {
         data: {
@@ -248,21 +257,57 @@ function validateReviewData(body) {
     };
 }
 
+// Remove an image from the uploads directory
+async function deleteImageFile(filename) {
+    if (!filename) return;
+
+    const imagePath = path.join(
+        shoes.UPLOADS_FOLDER,
+        path.basename(filename)
+    );
+
+    try {
+        await fs.unlink(imagePath);
+    } catch (error) {
+        if (error.code !== 'ENOENT') {
+            console.error('Error deleting image:', error);
+        }
+    }
+}
+
 // Shared AJAX handler for creating and editing a shoe
 async function handleShoeSave(req, res, isEdit) {
     try {
         const shoeId = req.params.id;
         let existingShoe = null;
 
-        if (isEdit) {
-            existingShoe = await shoes.getShoe(shoeId);
-            if (!existingShoe) {
-                return res.status(404).json({
-                    valid: false,
-                    error: 'La zapatilla que intentas editar no existe.'
-                });
-            }
-        }
+       
+if (isEdit) {
+    const result = await shoes.updateShoe(
+        shoeId,
+        validation.data
+    );
+
+    if (result.matchedCount === 0) {
+        return res.status(404).json({
+            valid: false,
+            error: 'No se ha encontrado la zapatilla.'
+        });
+    }
+
+    // Delete the previous image if removed or replaced
+    const oldImage = existingShoe.imageFilename;
+    const newImage = validation.data.imageFilename;
+
+    if (oldImage && oldImage !== newImage) {
+        await deleteImageFile(oldImage);
+    }
+
+    return res.json({
+        valid: true,
+        redirectUrl: `/shoe/${shoeId}`
+    });
+}
 
         const validation = await validateShoeData(req.body, req.file, isEdit, existingShoe);
         if (validation.error) {

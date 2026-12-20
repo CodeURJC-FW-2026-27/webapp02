@@ -201,3 +201,23 @@ footer.bg-dark {
     color: #ffffff;
     border-color: #000000;
 }
+
+
+/* Image upload and preview */
+
+#image-drop-zone {
+    border: 2px dashed #adb5bd !important;
+    background-color: #f8f9fa;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+#image-drop-zone.drag-over {
+    border-color: #198754 !important;
+    background-color: #e8f5e9;
+}
+
+#image-preview {
+    max-height: 220px;
+    max-width: 100%;
+    object-fit: contain;
+}
