@@ -224,3 +224,123 @@ Durante mis intervenciones en la práctica 2 me he encargado de transformar los 
 - [index.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/views/index.html)
 
 
+# PRÁCTICA 3
+
+### Instrucciones de ejecución
+
+#### Requisitos previos
+- **Node.js**: v20.x o superior (Versión nuestra es 24.21.0)
+- **npm**: v10.x o superior (Versión nuestra es 11.19.0)
+- **MongoDB**: v7.0 o superior ejecutándose en local en el puerto 27017
+
+#### Pasos para descargar, instalar y ejecutar la aplicación
+1. Clonar el repositorio de GitHub y acceder a la carpeta del proyecto:
+   ```bash
+   git clone [https://github.com/CodeURJC-FW-2026-27/webapp02.git](https://github.com/CodeURJC-FW-2026-27/webapp02.git)
+   cd webapp02
+   ```
+
+2. Asegurarse de que el servicio de MongoDB está activo:
+   ```bash
+   sudo systemctl start mongod
+   ```
+
+3. Instalar las dependencias del proyecto:
+   ```bash
+   npm install
+   ```
+
+4. Arrancar el servidor web:
+   ```bash
+   npm start
+   ```
+
+5. Abrir el navegador y acceder a:
+   ```text
+   http://localhost:3000/
+   ```
+
+*(No se requieren pasos adicionales ni nuevas dependencias respecto a la Práctica 2)
+
+### Descripción de ficheros
+
+- **`package.json` y `package-lock.json`**: Definen la configuración del proyecto Node.js, el script de arranque (`npm start`) y las dependencias (`express`, `mustache-express`, `mongodb`, `multer`, etc.).
+- **`src/app.js`** *(modificado)*: Punto de entrada de la aplicación. Configura el servidor Express, el motor de plantillas Mustache, las carpetas estáticas (`public` y `uploads`), el análisis de formularios (`express.urlencoded`) y el middleware `express.json()` antes del enrutador para procesar peticiones AJAX con cuerpo JSON en el puerto `3000`.
+- **`src/router.js`** *(modificado)*: Gestiona las rutas HTTP de la tienda. En esta práctica se adaptan a respuestas JSON las rutas de borrado de zapatilla (`POST /shoe/:id/delete`) y de gestión de reseñas (`POST /shoe/:id/review/new`, `POST /shoe/:id/review/:reviewId/edit` y `POST /shoe/:id/review/:reviewId/delete`), se elimina la ruta `GET /shoe/:id/review/:reviewId/edit` al pasar a edición *inline* y se ajusta `validateReviewData` para admitir `rating` aunque llegue como número en JSON.
+- **`src/shoes.js`** *(modificado)*: Módulo de acceso a datos en MongoDB (base de datos `stepup`, colección `shoes`). Además de las operaciones CRUD, devuelve el documento/reseña creada con su `_id` para insertarlo dinámicamente en el DOM y gestiona la eliminación de archivos de imagen asociados.
+- **`src/load_data.js`**: Script de inicialización ejecutado al arrancar que comprueba si la colección en MongoDB está vacía y, en ese caso, inserta los datos de `data/data.json` y copia las imágenes iniciales a `uploads/`.
+- **`data/data.json` y `data/images/`**: Dataset inicial de zapatillas con sus reseñas de ejemplo y las imágenes asociadas a cada modelo.
+- **`views/index.html`**: Plantilla Mustache de la página principal con el catálogo de zapatillas, barra de búsqueda y filtros por deporte.
+- **`views/producto.html`** *(modificado)*: Plantilla Mustache del detalle de cada zapatilla. Se añaden `data-shoe-id` en `<main>`, atributos `data-*` en cada tarjeta `.review-card`, el modal de confirmación de borrado de zapatilla (`#deleteShoeModal`) con *spinner*, botones AJAX con *spinners* en las acciones de reseñas, el formulario `#newReviewForm` con `novalidate` y contenedores `.invalid-feedback`, y el enlace a `/js/productDetail.js` debajo de `{{> footer}}`.
+- **`views/shoeForm.html`**: Plantilla Mustache reutilizada para crear y editar zapatillas con subida de imagen (en el README de la Práctica 2 aparecía citada como `views/newProduct.html`).
+- **`views/header.html` y `views/footer.html`**: *Mustache Partials* que unifican la cabecera de navegación, el pie de página y la carga de scripts/modales comunes en todas las vistas.
+- **`views/error.html` y `views/message.html`**: Plantillas de error y confirmación mantenidas temporalmente para las rutas que aún no se han migrado a AJAX y modales de Bootstrap (como el guardado de zapatillas o errores `404` en vistas `GET`).
+- **`views/editReview.html`** *(eliminado)*: Se ha suprimido esta vista porque ahora las reseñas se editan *inline* directamente dentro de `views/producto.html`.
+- **`public/js/productDetail.js`** *(nuevo)*: Lógica JavaScript de cliente para la página de detalle. Implementa el borrado de la zapatilla con modal de confirmación y *spinner* mediante `fetch`, la validación en tiempo real con Bootstrap y el alta dinámica de reseñas, y la edición *inline* (con validación y cancelación) y borrado dinámico de reseñas sin recargar la página.
+- **`public/js/utils.js`** *(nuevo)*: Funciones auxiliares compartidas en cliente (como `showErrorModal` para mostrar errores en un cuadro de diálogo de Bootstrap).
+- **`public/js/scripts.js`**: Código JavaScript ejecutado en el cliente para comportamiento general de la interfaz.
+- **`public/css/styles.css` y `public/css/personalizado.css`**: Hojas de estilo base y personalizadas de la interfaz web (en el README de la Práctica 2 figuraba como `personalized.css`).
+- **`public/images/StepUpLogo.png`**: Logotipo e icono de la tienda STEP-UP.
+- **`uploads/`**: Directorio donde se almacenan las imágenes de las zapatillas cargadas inicialmente o subidas desde los formularios.
+
+### Vídeo demostrativo
+<!-- Añadir enlace al nuevo vídeo de YouTube -->
+
+### Participación de los integrantes
+
+
+#### Raúl Cabezas Vallecillo
+### Aportación de Raúl Cabezas Vallecillo
+
+
+**5 commits más significativos:**
+- []()
+- []()
+- []()
+- []()
+- []()
+
+**5 ficheros en los que más ha participado:**
+- []()
+- []()
+- []()
+- []()
+- []()
+
+#### Sergio García García
+
+En la Práctica 3 me he encargado de migrar toda la página de detalle de la zapatilla y la gestión de reseñas a una arquitectura basada en AJAX para evitar recargas completas de página. En el lado del servidor, actualicé `src/shoes.js` y adaptado en `src/router.js` las rutas de borrado de zapatilla y de creación, edición y borrado de reseñas para devolver respuestas JSON, eliminando la antigua ruta `GET /shoe/:id/review/:reviewId/edit` y ajustando `validateReviewData` para admitir la puntuación correctamente tanto en texto como en número. En cuanto a las vistas, eliminé `views/editReview.html` y actualicé `views/producto.html` añadiendo atributos `data-*` en el contenedor principal y en cada tarjeta de reseña, el modal de confirmación de borrado (`#deleteShoeModal`), botones con *spinners* de carga y el formulario de reseñas preparado para validación con Bootstrap (`novalidate` y `.invalid-feedback`). Por último, creé `public/js/productDetail.js` para gestionar con `fetch` el borrado de la zapatilla con confirmación y redirección a `/`, la validación en tiempo real y creación dinámica de reseñas manteniendo los datos si hay error del servidor, y la edición *inline* (con cancelación y validación) y eliminación dinámica de reseñas mediante delegación de eventos.
+
+
+**5 commits más significativos:**
+- [Lectura de JSON en Express, Modal genérico de error,Consistencia de Bootstrap](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/87194e999cb44a407d6143929e00fc1800cf41ec)
+- [Adaptaciones para que responda con datos y no con paginas](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/b053a609474d4ee11b8fa37bc72d9602304591c8)
+- [preparar el html de producto para que conmtrole la pagina sin recargarla](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/6eb4d3b42bb5abc8b2d4e29ed1a483bced43a363)
+- [Crear productDetail y la parte de borrar la zapatilla](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/ab5f5c29c426f75dc0fccd61388ea65debec62aa)
+- [parte de editar y borrar reseñas](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/5b1571d47ba16096ea76a71a3f55959870cf7a0a)
+
+**5 ficheros en los que más ha participado:**
+- [‎router.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/src/router.js)
+- [utils.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/public/js/utils.js)
+- [producto.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/views/producto.html)
+- [productDetail.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/public/js/productDetail.js)
+- [app.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/src/app.js)
+
+#### Alejandro Rodado López de la Reina
+
+
+**5 commits más significativos:**
+- []()
+- []()
+- []()
+- []()
+- []()
+
+**5 ficheros en los que más ha participado:**
+- []()
+- []()
+- []()
+- []()
+- []()
+
+
