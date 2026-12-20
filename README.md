@@ -328,19 +328,29 @@ En la Práctica 3 me he encargado de migrar toda la página de detalle de la zap
 
 #### Alejandro Rodado López de la Reina
 
+Durante mis intervenciones en la práctica 3 me he encargado de revisar y adaptar la edición de la entidad principal, siguiendo los requisitos de validación de formularios y las peticiones AJAX, además de reutilizar el código del formulario de creación de zapatillas.
+
+Mi papel en la práctica 3 ha sido principalmente de la revisión y adaptación de la edición de la entidad principal, siguiendo los requisitos de validación de formularios y peticiones AJAX. Además, para ello me he apoyado en la reutilización del código del formulario de creación de zapatillaa.
+
+Después implementé el apartado de formularios con imágenes, añadiendo la previsualización de la imagen seleccionada, la posibilidad de eliminarla antes de enviar el formulario y la funcionalidad de arrastrar y soltar imágenes desde el explorador de archivos.
+
+También intervine en la eliminación de imágenes existentes al editar una zapatilla, tanto en la base de datos de MongoDB como en la carpeta de uploads, además de modificar las vistas de aquellos productos que no tuviesen imagen.
+
+Después de esto, amplié el catálogo a 18 zapatillas para facilitar la demostración del scroll infinito y corregí aspectos relacionados con la persistencia de los datos y las imágenes al reiniciar el servidor. Realicé las correspondientes pruebas de funcionamiento y revisé los requisitos del enunciado y de la rúbrica de la práctica.
+
+Por último, alejándome del carácter técnico de programación, me encargué de la realización del video de la demo y su subida a YouTube e incorporación a la documentación del proyecto.
 
 **5 commits más significativos:**
-- []()
-- []()
-- []()
-- []()
-- []()
+- [Formularios con imagen - Pagina de editar un elemento - Manejo de imágenes mejorado experiencia](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/400ca4b93cc74edd8dc538660ae70acfe3d1dc9d)
+- [Correcciones en router por imagenes y validaciones](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/70a2bbe7f815d44a1ffb0dfb5d3f897dfadd7d36)
+- [Preparacion de datos para demo y scroll infinito](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/be1f06f0acb97ff67fcc5b8fa04be8f46edd7528)
+- [Persistencia de imágenes - Eliminación de imagenes en uploads](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/bc2ea5774c87696e17508c3d99593d00168ff12f)
+- [Correccion sobre la categoria de deporte de las nuevas incorporaciones](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/ebefce6ba8535f8e5ffb511588a01e72f7b10309)
 
 **5 ficheros en los que más ha participado:**
-- []()
-- []()
-- []()
-- []()
-- []()
-
+- [shoeForm.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/views/shoeForm.html)
+- [shoeForm.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/public/js/shoeForm.js)
+- [router.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/src/router.js)
+- [load_data.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/src/load_data.js)
+- [data.json](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/data/data.json)
 
