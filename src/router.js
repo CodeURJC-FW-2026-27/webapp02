@@ -276,40 +276,27 @@ async function deleteImageFile(filename) {
 }
 
 // Shared AJAX handler for creating and editing a shoe
+
 async function handleShoeSave(req, res, isEdit) {
     try {
         const shoeId = req.params.id;
         let existingShoe = null;
 
-       
-if (isEdit) {
-    const result = await shoes.updateShoe(
-        shoeId,
-        validation.data
-    );
+        if (isEdit) {
+            existingShoe = await shoes.getShoe(shoeId);
 
-    if (result.matchedCount === 0) {
-        return res.status(404).json({
-            valid: false,
-            error: 'No se ha encontrado la zapatilla.'
-        });
-    }
+            if (!existingShoe) {
+                return res.status(404).json({
+                    valid: false,
+                    error: 'La zapatilla que intentas editar no existe.'
+                });
+            }
+        }
 
-    // Delete the previous image if removed or replaced
-    const oldImage = existingShoe.imageFilename;
-    const newImage = validation.data.imageFilename;
+        const validation = await validateShoeData(
+            req.body, req.file, isEdit, existingShoe
+        );
 
-    if (oldImage && oldImage !== newImage) {
-        await deleteImageFile(oldImage);
-    }
-
-    return res.json({
-        valid: true,
-        redirectUrl: `/shoe/${shoeId}`
-    });
-}
-
-        const validation = await validateShoeData(req.body, req.file, isEdit, existingShoe);
         if (validation.error) {
             return res.status(400).json({
                 valid: false,
@@ -318,7 +305,25 @@ if (isEdit) {
         }
 
         if (isEdit) {
-            await shoes.updateShoe(shoeId, validation.data);
+            const result = await shoes.updateShoe(
+                shoeId, validation.data
+            );
+
+            if (result.matchedCount === 0) {
+                return res.status(404).json({
+                    valid: false,
+                    error: 'No se ha encontrado la zapatilla.'
+                });
+            }
+
+            // Delete the previous image if removed or replaced
+            const oldImage = existingShoe.imageFilename;
+            const newImage = validation.data.imageFilename;
+
+            if (oldImage && oldImage !== newImage) {
+                await deleteImageFile(oldImage);
+            }
+
             return res.json({
                 valid: true,
                 redirectUrl: `/shoe/${shoeId}`
@@ -329,17 +334,22 @@ if (isEdit) {
             ...validation.data,
             reviews: []
         });
+
         return res.status(201).json({
             valid: true,
             redirectUrl: `/shoe/${result.insertedId}`
         });
-    } catch {
+
+    } catch (error) {
+        console.error('Error saving shoe:', error);
+
         return res.status(500).json({
             valid: false,
             error: 'Ha ocurrido un error inesperado al guardar la zapatilla.'
         });
     }
 }
+
 
 // Shared helper to fetch a paginated and filtered list of shoes
 async function fetchCatalogPage(reqQuery) {
