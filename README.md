@@ -290,22 +290,23 @@ Durante mis intervenciones en la práctica 2 me he encargado de transformar los 
 
 
 #### Raúl Cabezas Vallecillo
-### Aportación de Raúl Cabezas Vallecillo
-
+En la Práctica 3 me he encargado principalmente de implementar el scroll infinito en la página principal y la validación y el envío por AJAX del formulario de nueva zapatilla.
+En cuanto al catálogo, adapté la página principal (views/index.html) añadiendo los atributos de paginación y filtros, el spinner de carga y el mensaje de fin de catálogo. Además, extraje las tarjetas de producto a un partial reutilizable (views/shoeCards.html) para poder cargarlas dinámicamente. En el servidor (src/router.js) creé el helper fetchCatalogPage y la ruta GET /shoes para devolver fragmentos HTML con los siguientes bloques de 6 zapatillas, mientras que en el cliente (public/js/scripts.js) implementé la función initInfiniteScroll().
+Por otro lado, desarrollé la lógica de validación y envío AJAX del formulario de zapatillas en public/js/shoeForm.js, utilizando las clases y los mensajes de Bootstrap (.is-valid, .is-invalid e .invalid-feedback), un spinner de carga y el modal de errores. También implementé la comprobación en tiempo real mediante debounce de que el nombre y el ID no estén duplicados, creando las rutas GET /shoes/check-name y GET /shoes/check-id en src/router.js y sus funciones auxiliares en src/shoes.js. Por último, preparé el formulario base (views/shoeForm.html) y el envío mediante FormData para evitar recargas ante errores de validación o de servidor.
 
 **5 commits más significativos:**
-- []()
-- []()
-- []()
-- []()
-- []()
+- [Scroll infinito en servidor y el spinner](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/5b8b22c0367d230f4efd58e20398a6f76fcf92e1)
+- [Scroll infinito en cliente](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/21d14ecb56efa84bb4e8a7a4e088b9052218180c)
+- [Página de nuevo elemento completa, creación de shoeForm](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/21d14ecb56efa84bb4e8a7a4e088b9052218180c)
+- [Corrección de error que hizo que la página perdiera su diseño personalizado ](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/4e3928ea08c4eb62448ebefbe793c5b8b99194de)
+- [Corrección error en rating cuando llega un número en JSON](https://github.com/CodeURJC-FW-2026-27/webapp02/commit/ee87df7f6c2a05907e97a70daa148c71a1817769)
 
 **5 ficheros en los que más ha participado:**
-- []()
-- []()
-- []()
-- []()
-- []()
+- [router.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/src/router.js)
+- [shoeForm.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/public/js/shoeForm.js)
+- [index.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/views/index.html)
+- [scripts.js](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/public/js/scripts.js)
+- [shoeCards.html](https://github.com/CodeURJC-FW-2026-27/webapp02/blob/main/views/shoeCards.html)
 
 #### Sergio García García
 
