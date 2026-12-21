@@ -284,7 +284,9 @@ Durante mis intervenciones en la práctica 2 me he encargado de transformar los 
 - **`uploads/`**: Directorio donde se almacenan las imágenes de las zapatillas cargadas inicialmente o subidas desde los formularios.
 
 ### Vídeo demostrativo
-<!-- Añadir enlace al nuevo vídeo de YouTube -->
+
+[ACCEDE AL VIDEO PUBLICADO EN YOUTUBE (Su acceso solo es válido desde este enlace)](https://youtu.be/u8A85EmeGnI)
+
 
 ### Participación de los integrantes
 
